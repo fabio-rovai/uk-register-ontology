@@ -1,0 +1,44 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix uk:   <https://gov.tesseract.academy/def/uk#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Layer 1: structural integrity of the graph itself. A violation here is a
+# pipeline bug, not a register finding.
+
+uk:AssertionStructureShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:property [ sh:path uk:identifierValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path uk:inScheme ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uk:assertedBy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uk:assertedOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path uk:aboutEntity ; sh:minCount 1 ] ;
+    sh:property [ sh:path uk:schemeConformant ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] .
+
+uk:NonConformantNeedsReasonShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:sparql [
+        sh:message "Assertion marked non-conformant without a recorded reason" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#schemeConformant> false .
+                FILTER NOT EXISTS { $this <https://gov.tesseract.academy/def/uk#nonConformanceReason> ?r }
+            }""" ;
+    ] .
+
+uk:ConformantNeedsResolutionShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:sparql [
+        sh:message "Scheme-conformant assertion with a target register but no recorded resolution outcome" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#schemeConformant> true .
+                $this <https://gov.tesseract.academy/def/uk#targetRegister> ?t .
+                FILTER NOT EXISTS { $this <https://gov.tesseract.academy/def/uk#resolvesInTargetRegister> ?r }
+            }""" ;
+    ] .
+
+uk:ReconciliationStructureShape a sh:NodeShape ;
+    sh:targetClass uk:ReconciliationObservation ;
+    sh:property [ sh:path uk:overAssertion ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uk:agrees ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path uk:observedOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ] .

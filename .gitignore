@@ -1,0 +1,14 @@
+# Bulk register data: regenerable via pipeline/harvest.sh, never committed
+# (roughly 25 GB of Companies House, Charity Commission and GLEIF snapshots).
+data/
+# Bulk derived specimen lists (regenerable by the finding scripts);
+# aggregate summaries ARE committed.
+reports/a_dangling.tsv
+reports/a_name_mismatch.tsv
+reports/b_dangling.tsv
+reports/b_name_mismatch.tsv
+# Internal session handoff notes, not part of the published artifact.
+docs/HANDOFF.md
+__pycache__/
+*.pyc
+.DS_Store

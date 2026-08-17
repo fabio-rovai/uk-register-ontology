@@ -1,0 +1,9 @@
+# Scheme-conformant placeholder company numbers (00000000, 01234567, 12345678).
+# Format validation passes every one of them; none resolves.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?value (COUNT(?a) AS ?charities) WHERE {
+    ?a a uk:IdentifierAssertion ;
+       uk:placeholderValue true ;
+       uk:identifierValue ?value .
+} GROUP BY ?value ORDER BY DESC(?charities)

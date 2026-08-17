@@ -1,0 +1,19 @@
+{
+ "assertions": 21695,
+ "reconciliations": 3748,
+ "reasons": {
+  "cross_scheme": 41,
+  "empty": 4,
+  "malformed": 6
+ },
+ "dangling_excl_scope_and_skew": 17722,
+ "series_out_of_scope_br": 137,
+ "beyond_snapshot_range": 36,
+ "placeholders": 32,
+ "active_issued_unresolved": 36,
+ "shacl": {
+  "layer1": 0,
+  "layer2": 83,
+  "layer3": 21643
+ }
+}

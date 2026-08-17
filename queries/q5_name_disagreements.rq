@@ -1,0 +1,10 @@
+# Cross-register name disagreements after conservative normalisation.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+SELECT ?register ?sourceName ?targetName WHERE {
+    ?o a uk:NameDisagreement ;
+       uk:agrees false ;
+       uk:sourceName ?sourceName ;
+       uk:targetName ?targetName ;
+       uk:overAssertion ?a .
+    ?a uk:assertedBy ?register .
+} ORDER BY ?register ?sourceName

@@ -1,0 +1,52 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix uk:   <https://gov.tesseract.academy/def/uk#> .
+
+# Layer 3: referential and semantic rules at the register boundary. One shape
+# per cross-register defect class found in reports/FINDINGS.md.
+
+uk:DanglingIdentifierShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "A scheme-conformant company number asserted by a register does not resolve on the Companies House live file. The free bulk product excludes dissolved companies, so this means missing OR dissolved; both are register-boundary failures" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#schemeConformant> true .
+                $this <https://gov.tesseract.academy/def/uk#resolvesInTargetRegister> false .
+                FILTER NOT EXISTS { $this a <https://gov.tesseract.academy/def/uk#SeriesOutOfScope> }
+                FILTER NOT EXISTS { $this <https://gov.tesseract.academy/def/uk#beyondSnapshotRange> true }
+            }""" ;
+    ] .
+
+uk:SeriesOutOfScopeShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "A BR-prefixed UK establishment number cited as a Companies House registration; the series is absent from the free bulk product by design, so the claim is unverifiable at the open register boundary" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this a <https://gov.tesseract.academy/def/uk#SeriesOutOfScope> .
+            }""" ;
+    ] .
+
+uk:BeyondSnapshotRangeShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:message "A numeric company number above the highest number in the pinned bulk snapshot; almost certainly incorporated in the window between snapshots. Timing skew, not error" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#beyondSnapshotRange> true .
+            }""" ;
+    ] .
+
+uk:NameDisagreementShape a sh:NodeShape ;
+    sh:targetClass uk:ReconciliationObservation ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "Two registers disagree about the name of the same company after conservative normalisation" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#agrees> false .
+            }""" ;
+    ] .

@@ -1,0 +1,203 @@
+@prefix uk:   <https://gov.tesseract.academy/def/uk#> .
+@prefix scheme: <https://gov.tesseract.academy/def/uk/scheme#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://gov.tesseract.academy/def/uk> a owl:Ontology ;
+    dcterms:title "UK Public Register Ontology"@en ;
+    dcterms:description "An OWL 2 ontology for register integrity across UK public registers. Identity and status are never properties of an entity; they are dated claims by a named register. The ontology models the company-number assertions published by the Charity Commission register, the GLEIF LEI golden copy, and Companies House's own bulk products, so that conformance, resolution, and cross-register agreement become computable properties of the public record."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:created "2026-08-17"^^xsd:date ;
+    owl:versionInfo "0.1.0" .
+
+### Registers
+
+uk:Register a owl:Class ;
+    rdfs:label "Register"@en ;
+    rdfs:comment "A maintained public record system that publishes identifier assertions about entities: the Companies House bulk data product, the Charity Commission register of charities, the GLEIF LEI golden copy, the Companies House PSC snapshot."@en .
+
+uk:RegisterOperator a owl:Class ;
+    rdfs:label "Register operator"@en .
+
+uk:operatedBy a owl:ObjectProperty ;
+    rdfs:domain uk:Register ; rdfs:range uk:RegisterOperator .
+
+uk:snapshotDate a owl:DatatypeProperty ;
+    rdfs:domain uk:Register ; rdfs:range xsd:date ;
+    rdfs:label "snapshot date"@en ;
+    rdfs:comment "The pinned date of the register snapshot every assertion from this register is read from. The 16-day skew between the 2026-08-01 Companies House bulk file and the 2026-08-17 sources is a measured property of the record, not noise."@en .
+
+### Entities
+
+uk:RegisteredEntity a owl:Class ;
+    rdfs:label "Registered entity"@en ;
+    rdfs:comment "A legal entity, charity, or LEI holder about which a register publishes identifier assertions."@en .
+
+### The load-bearing pattern: reified identifier assertions
+
+uk:IdentifierAssertion a owl:Class ;
+    rdfs:label "Identifier assertion"@en ;
+    rdfs:comment "A dated claim by a named register that a given identifier value denotes a given entity in a given scheme. Conformance to the scheme's declared rules, and resolution in the target register, are recorded properties of the assertion, never assumed."@en .
+
+uk:assertedBy a owl:ObjectProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range uk:Register ;
+    rdfs:label "asserted by"@en .
+
+uk:aboutEntity a owl:ObjectProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range uk:RegisteredEntity ;
+    rdfs:label "about entity"@en .
+
+uk:inScheme a owl:ObjectProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range uk:IdentifierScheme ;
+    rdfs:label "claimed scheme"@en ;
+    rdfs:comment "The scheme the publishing field claims the value belongs to (a company-number field claims scheme:CompanyNumber), whether or not the value conforms."@en .
+
+uk:identifierValue a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:string ;
+    rdfs:label "identifier value as published"@en ;
+    rdfs:comment "The literal string the register published, unrepaired. An HMRC tax reference filed in a company-number field is recorded as that tax reference."@en .
+
+uk:canonicalValue a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:string ;
+    rdfs:label "canonical form used for the join"@en ;
+    rdfs:comment "The published value after the scheme's canonicalisation (uppercasing, space removal, restoration of stripped leading zeros). Present only when the value is scheme-conformant."@en .
+
+uk:assertedOn a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:date ;
+    rdfs:label "asserted on"@en ;
+    rdfs:comment "Harvest date of the register snapshot carrying the assertion. Part of assertion identity: distinct dated claims are distinct assertions."@en .
+
+uk:schemeConformant a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:boolean ;
+    rdfs:label "scheme conformant"@en ;
+    rdfs:comment "True when the published value satisfies the shape rules the claimed scheme declares for itself in the scheme registry."@en .
+
+uk:nonConformanceReason a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:string ;
+    rdfs:label "non-conformance reason"@en ;
+    rdfs:comment "One of: empty, malformed, cross_scheme (a recognisable identifier from a different scheme entirely: an HMRC charity tax reference, a mutuals register number, a CIO register code)."@en .
+
+uk:foreignScheme a owl:ObjectProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range uk:IdentifierScheme ;
+    rdfs:label "recognised foreign scheme"@en ;
+    rdfs:comment "For cross_scheme assertions: the scheme the published value actually belongs to, identified by its shape."@en .
+
+uk:targetRegister a owl:ObjectProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range uk:Register ;
+    rdfs:label "target register"@en ;
+    rdfs:comment "The register the identifier is supposed to resolve in (Companies House for a company number)."@en .
+
+uk:resolvesInTargetRegister a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:boolean ;
+    rdfs:label "resolves in target register"@en ;
+    rdfs:comment "Whether the canonical value exists in the target register snapshot at the assertion date. False marks a dangling assertion. The free Companies House product contains live companies only, so false means missing OR dissolved, never provably nonexistent."@en .
+
+uk:placeholderValue a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:boolean ;
+    rdfs:label "placeholder value"@en ;
+    rdfs:comment "True for scheme-conformant values that are known placeholders (00000000, 01234567, 12345678 all observed in the Charity Commission company-number field). Format validation passes them; only referential checking catches them."@en .
+
+uk:beyondSnapshotRange a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:boolean ;
+    rdfs:label "beyond snapshot range"@en ;
+    rdfs:comment "True for numeric company numbers above the highest number in the pinned bulk snapshot; almost certainly companies incorporated after the snapshot date. Timing skew, not error."@en .
+
+uk:gleifEntityStatus a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:string ;
+    rdfs:label "GLEIF entity status of the asserting LEI record"@en .
+
+uk:gleifRegistrationStatus a owl:DatatypeProperty ;
+    rdfs:domain uk:IdentifierAssertion ; rdfs:range xsd:string ;
+    rdfs:label "GLEIF registration status of the asserting LEI record"@en ;
+    rdfs:comment "ISSUED, LAPSED, RETIRED, ANNULLED, DUPLICATE, PENDING_TRANSFER, PENDING_ARCHIVAL. Recorded on the assertion because status is itself a dated claim by the GLEIF register."@en .
+
+### Observed failure modes, as assertion subclasses
+
+uk:DanglingIdentifier a owl:Class ;
+    rdfs:subClassOf uk:IdentifierAssertion ;
+    rdfs:label "Dangling identifier"@en ;
+    rdfs:comment "A scheme-conformant identifier that does not resolve in the target register snapshot."@en .
+
+uk:FormatInvalidIdentifier a owl:Class ;
+    rdfs:subClassOf uk:IdentifierAssertion ;
+    rdfs:label "Format-invalid identifier"@en ;
+    rdfs:comment "A published value that violates the claimed scheme's declared shapes and is not a recognisable identifier from another scheme."@en .
+
+uk:PlaceholderIdentifier a owl:Class ;
+    rdfs:subClassOf uk:IdentifierAssertion ;
+    rdfs:label "Placeholder identifier"@en ;
+    rdfs:comment "A scheme-conformant value that is a known placeholder. Passes format validation, fails referential validation."@en .
+
+uk:CrossSchemeIdentifier a owl:Class ;
+    rdfs:subClassOf uk:IdentifierAssertion ;
+    rdfs:label "Cross-scheme identifier"@en ;
+    rdfs:comment "A recognisable identifier from a different scheme published in this scheme's slot: HMRC charity tax references (XN/XR/XT), mutuals register numbers (IP...R), CIO register codes (CE...), all observed in the company-number field."@en .
+
+uk:SeriesOutOfScope a owl:Class ;
+    rdfs:subClassOf uk:IdentifierAssertion ;
+    rdfs:label "Series out of scope"@en ;
+    rdfs:comment "A conformant identifier from a series the target register's published bulk product excludes by design: BR-prefixed UK establishment numbers are absent from the free Companies House bulk file. Not provably wrong from open data, but unverifiable at the open register boundary."@en .
+
+### Cross-register reconciliation
+
+uk:ReconciliationObservation a owl:Class ;
+    rdfs:label "Reconciliation observation"@en ;
+    rdfs:comment "A dated computation over two registers' claims about the same entity, recording whether they agree. Disagreement is a first-class result."@en .
+
+uk:NameDisagreement a owl:Class ;
+    rdfs:subClassOf uk:ReconciliationObservation ;
+    rdfs:label "Name disagreement"@en ;
+    rdfs:comment "The source register's name for the entity and the target register's name diverge after conservative normalisation (uppercase, ampersand to AND, strip punctuation, drop only LTD LIMITED PLC LLP CIO THE)."@en .
+
+uk:overAssertion a owl:ObjectProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range uk:IdentifierAssertion ;
+    rdfs:label "over assertion"@en ;
+    rdfs:comment "The identifier assertion whose join produced this observation."@en .
+
+uk:sourceName a owl:DatatypeProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range xsd:string ;
+    rdfs:label "name at the asserting register"@en .
+
+uk:targetName a owl:DatatypeProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range xsd:string ;
+    rdfs:label "name at the target register"@en .
+
+uk:targetStatus a owl:DatatypeProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range xsd:string ;
+    rdfs:label "company status at the target register"@en .
+
+uk:agrees a owl:DatatypeProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range xsd:boolean .
+
+uk:observedOn a owl:DatatypeProperty ;
+    rdfs:domain uk:ReconciliationObservation ; rdfs:range xsd:date .
+
+### Register-level censuses: aggregates recorded as claims about registers
+
+uk:RegisterCensus a owl:Class ;
+    rdfs:label "Register census"@en ;
+    rdfs:comment "A dated aggregate computation over a register snapshot or a register join, recording population and defect counts. Carried in the graph so that every headline number is queryable and gate-checkable."@en .
+
+uk:censusOf a owl:ObjectProperty ;
+    rdfs:domain uk:RegisterCensus ; rdfs:range uk:Register .
+
+uk:censusMetric a owl:DatatypeProperty ;
+    rdfs:domain uk:RegisterCensus ; rdfs:range xsd:string .
+
+uk:censusValue a owl:DatatypeProperty ;
+    rdfs:domain uk:RegisterCensus ; rdfs:range xsd:integer .
+
+### Known-answer case
+
+uk:KnownAnswerCase a owl:Class ;
+    rdfs:label "Known-answer case"@en ;
+    rdfs:comment "A record whose expected resolution is asserted before any number is computed. The pipeline's known-answer case is company 10459791, KAMPAKIS AND CO. LTD, status Active in the 2026-08-01 bulk file."@en .
+
+uk:expectedName a owl:DatatypeProperty ;
+    rdfs:domain uk:KnownAnswerCase ; rdfs:range xsd:string .
+
+uk:expectedStatus a owl:DatatypeProperty ;
+    rdfs:domain uk:KnownAnswerCase ; rdfs:range xsd:string .

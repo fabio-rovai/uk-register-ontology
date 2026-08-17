@@ -1,0 +1,82 @@
+[
+  {
+    "register": "Charity Commission register (England and Wales)",
+    "dimension": "D1",
+    "component": "Embedded company-number conformance to the Companies House scheme",
+    "raw_metric": "17 of 31,612 Registered charitable companies publish a company number that violates both documented Companies House shapes; the 17 are identifiers from other schemes (HMRC charity tax references, a mutuals register number, CIO register codes, a Sea Cadet unit code, a malformed royal charter number). Charity Commission extract 2026-08-17.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding A); reports/a_invalid_format.tsv",
+    "formula": "100 * (1 - 17/31612)",
+    "score": 99.95
+  },
+  {
+    "register": "Charity Commission register (England and Wales)",
+    "dimension": "D2",
+    "component": "Company numbers resolving on the Companies House live file",
+    "raw_metric": "1,268 of 31,595 format-valid company numbers are absent from the 2026-08-01 Companies House live file of 5,695,465 companies (4.01% of the 31,612 population). The free CH product excludes dissolved companies, so absent means wrong OR dissolved while the charity remains Registered; both are register-boundary failures. Includes 32 format-valid placeholders (18 of 00000000, 9 of 01234567, 5 of 12345678).",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding A); reports/a_dangling.tsv",
+    "formula": "100 * (1 - 1268/31595)",
+    "score": 95.99
+  },
+  {
+    "register": "Charity Commission register (England and Wales)",
+    "dimension": "D3",
+    "component": "Charity names agreeing with Companies House after conservative normalisation",
+    "raw_metric": "1,082 of 30,327 joined companies carry a charity-register name that diverges from the Companies House name after conservative normalisation (3.57% of joined). Specimens are real divergences, not normaliser noise: charity 200124 ABINGER CONSOLIDATED CHARITIES cites company 01648018, which Companies House names ABINGER HAMMER VILLAGE SCHOOL TRUST.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding A); reports/a_name_mismatch.tsv",
+    "formula": "100 * (1 - 1082/30327)",
+    "score": 96.43
+  },
+  {
+    "register": "Charity Commission register (England and Wales)",
+    "dimension": "D5",
+    "component": "Governance signal checklist (recorded signals only)",
+    "raw_metric": "Passes 3: OGL v3 licence stated on the register site; dated daily extract (2026-08-17); charity_registration_status field distinguishes Registered from removed. Fails 1: the charity_company_registration_number field is validated against no scheme, so placeholders (00000000, 01234567, 12345678) and identifiers from five other schemes pass into publication.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "docs/SOURCES.md (source 2); reports/FINDINGS.md (Finding A sub-findings)",
+    "formula": "100 * 3/(3+1)",
+    "score": 75.0
+  },
+  {
+    "register": "GLEIF LEI golden copy (UK Companies House slice)",
+    "dimension": "D1",
+    "component": "registeredAs conformance to the Companies House scheme",
+    "raw_metric": "34 of 117,324 records naming a UK Companies House RA code (RA000585/586/587) publish junk in the registeredAs slot: mutuals numbers (IP27802R on an ISSUED LEI), NI legacy numbers (R0000760), free text (Company No. 05659578), LP and IC series values, and 4 empty values. A further 35 values are valid only after restoring stripped leading zeros. GLEIF golden copy 2026-08-17 08:00.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding B); reports/b_bad_registeredas.tsv",
+    "formula": "100 * (1 - 34/117324)",
+    "score": 99.97
+  },
+  {
+    "register": "GLEIF LEI golden copy (UK Companies House slice)",
+    "dimension": "D2",
+    "component": "Live issued LEIs whose company number resolves on the Companies House live file",
+    "raw_metric": "36 of 61,832 ISSUED records are entity ACTIVE with registration ISSUED yet cite a format-valid, in-range company number absent from the live register (specimen: MENHADEN RESOURCE EFFICIENCY PLC cites 09242421). The honest decomposition excludes 82 BR branch numbers (a series the free CH bulk product omits by design) and 9 post-snapshot incorporations (timing skew); most of the total 16,627 dangling records are RETIRED or LAPSED LEIs of dissolved companies, which is the system working as designed.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding B decomposition); reports/b_dangling.tsv",
+    "formula": "100 * (1 - 36/61832)",
+    "score": 99.94
+  },
+  {
+    "register": "GLEIF LEI golden copy (UK Companies House slice)",
+    "dimension": "D3",
+    "component": "GLEIF legal names agreeing with Companies House after conservative normalisation",
+    "raw_metric": "2,666 of 100,663 joined records carry a GLEIF legal name that diverges from the Companies House name after conservative normalisation (2.65% of joined), including stale post-rename records on ISSUED LEIs: ALBION CAPITAL GROUP LLP (OC341254) is now ALBIONVC LLP at CH. The LEI annual renewal did not catch the divergence.",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "reports/FINDINGS.md (Finding B); reports/b_name_mismatch.tsv",
+    "formula": "100 * (1 - 2666/100663)",
+    "score": 97.35
+  },
+  {
+    "register": "GLEIF LEI golden copy (UK Companies House slice)",
+    "dimension": "D5",
+    "component": "Governance signal checklist (recorded signals only)",
+    "raw_metric": "Passes 4: CC0 licence; pinned dated golden-copy publishes that reproduce; per-record registration status; a published registration-authority code scheme (RA000585/586/587 for UK Companies House, with Gibraltar RA000375 as a distinct code). Fails 1: one in three UK LEIs has lapsed certification (38,544 LAPSED of 117,324, 32.85%).",
+    "source_repo": "fabio-rovai/uk-register-ontology",
+    "artifact": "docs/SOURCES.md (sources 5a, 5b); reports/FINDINGS.md (Finding B status distribution)",
+    "formula": "100 * 4/(4+1)",
+    "score": 80.0
+  }
+]

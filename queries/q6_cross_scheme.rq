@@ -1,0 +1,11 @@
+# Identifiers from other schemes published in the company-number slot,
+# with the scheme each value actually belongs to.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?value ?foreignSchemeLabel ?register WHERE {
+    ?a a uk:CrossSchemeIdentifier ;
+       uk:identifierValue ?value ;
+       uk:assertedBy ?register ;
+       uk:foreignScheme ?fs .
+    ?fs skos:prefLabel ?foreignSchemeLabel .
+} ORDER BY ?foreignSchemeLabel ?value

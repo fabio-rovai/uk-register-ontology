@@ -1,0 +1,5 @@
+# Assertions per asserting register.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+SELECT ?register (COUNT(?a) AS ?assertions) WHERE {
+    ?a a uk:IdentifierAssertion ; uk:assertedBy ?register .
+} GROUP BY ?register ORDER BY DESC(?assertions)

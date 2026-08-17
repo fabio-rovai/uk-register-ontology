@@ -1,0 +1,55 @@
+{
+  "snapshots": {
+    "ch_bulk": "2026-08-01",
+    "ch_psc": "2026-08-17",
+    "charity_commission": "2026-08-17",
+    "gleif_golden_copy": "2026-08-17"
+  },
+  "ch_bulk_live_companies": 5695465,
+  "ch_bulk_malformed_rows": 1,
+  "ch_bulk_max_numeric": 17375000,
+  "finding_a": {
+    "population": 31612,
+    "census": {"valid_8digit": 31367, "valid_prefix": 228, "valid_after_zeropad": 0, "invalid": 17},
+    "dangling": 1268,
+    "joined": 30327,
+    "name_mismatch": 1082,
+    "name_agree": 29245,
+    "placeholders": {"00000000": 18, "01234567": 9, "12345678": 5},
+    "distress_states": {"Active - Proposal to Strike off": 410, "Liquidation": 223, "In Administration": 25, "other": 4}
+  },
+  "finding_b": {
+    "population": 117324,
+    "census": {"valid_8digit": 103276, "valid_prefix": 13979, "valid_after_zeropad": 35, "invalid": 34},
+    "registration_status": {"ISSUED": 61832, "LAPSED": 38544, "RETIRED": 16742, "DUPLICATE": 167, "PENDING_TRANSFER": 19, "ANNULLED": 13, "PENDING_ARCHIVAL": 7},
+    "dangling": 16627,
+    "dangling_active_issued": 127,
+    "dangling_active_issued_branch_br": 82,
+    "dangling_active_issued_post_snapshot": 9,
+    "dangling_active_issued_unresolved": 36,
+    "name_mismatch": 2666,
+    "name_agree": 97997
+  },
+  "finding_c1": {
+    "company_numbers": 5695465,
+    "format_anomalies": 5912,
+    "shape_census": {"AA99999A": 5243, "AA9999AA": 528, "A9999999": 93, "AA999AAA": 40, "other": 8}
+  },
+  "finding_c2": {
+    "psc_records": 14923476,
+    "statements": 917528,
+    "no_individual_statements": 621705,
+    "no_individual_partnership_statements": 2525,
+    "distinct_companies_no_individual": 617557,
+    "distinct_companies_in_snapshot": 10848462,
+    "no_individual_declarants_on_live_register": 345627,
+    "rate_all_snapshot_companies_pct": 5.69,
+    "rate_live_companies_pct": 6.07
+  },
+  "known_answer": {
+    "company_number": "10459791",
+    "ch_name": "KAMPAKIS AND CO. LTD",
+    "ch_status": "Active",
+    "normalised": "KAMPAKIS AND CO"
+  }
+}

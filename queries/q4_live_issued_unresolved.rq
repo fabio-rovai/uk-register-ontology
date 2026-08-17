@@ -1,0 +1,15 @@
+# The candidate defect set inside Finding B: LEI records that are entity
+# ACTIVE with registration ISSUED, citing a format-valid, in-range company
+# number that does not resolve on the live register. Excludes BR branch
+# numbers (out of the bulk product's scope) and post-snapshot incorporations.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?entity ?name ?value WHERE {
+    ?a a uk:DanglingIdentifier ;
+       uk:assertedBy uk:gleifGoldenCopy ;
+       uk:gleifEntityStatus "ACTIVE" ;
+       uk:gleifRegistrationStatus "ISSUED" ;
+       uk:aboutEntity ?entity ;
+       uk:identifierValue ?value .
+    ?entity rdfs:label ?name .
+} ORDER BY ?value

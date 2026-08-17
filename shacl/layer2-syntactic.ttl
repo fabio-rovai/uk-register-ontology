@@ -1,0 +1,50 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix uk:   <https://gov.tesseract.academy/def/uk#> .
+
+# Layer 2: scheme conformance. One shape per syntactic defect class found in
+# reports/FINDINGS.md, so the validation report IS the findings table. Each
+# violation is one published defective value.
+
+uk:FormatInvalidIdentifierShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "Register publishes a value in a company-number slot that violates the scheme's declared shapes and is not a recognisable identifier from another scheme (free text, truncations, typos)" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#nonConformanceReason> "malformed" .
+            }""" ;
+    ] .
+
+uk:CrossSchemeIdentifierShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "Register publishes a recognisable identifier from a different scheme in the company-number slot (HMRC charity tax reference, mutuals register number, CIO register code, NI legacy number, LP or IC series value)" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#nonConformanceReason> "cross_scheme" .
+            }""" ;
+    ] .
+
+uk:EmptyIdentifierShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "Register publishes an empty value in a slot declared to carry an identifier" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#nonConformanceReason> "empty" .
+            }""" ;
+    ] .
+
+uk:PlaceholderIdentifierShape a sh:NodeShape ;
+    sh:targetClass uk:IdentifierAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        sh:message "Register publishes a scheme-conformant placeholder (00000000, 01234567, 12345678) as a company number. Format validation passes it; only referential checking catches it" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this <https://gov.tesseract.academy/def/uk#placeholderValue> true .
+            }""" ;
+    ] .

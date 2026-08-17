@@ -1,0 +1,7 @@
+# Non-conformant assertions by defect reason and register.
+PREFIX uk: <https://gov.tesseract.academy/def/uk#>
+SELECT ?register ?reason (COUNT(?a) AS ?n) WHERE {
+    ?a a uk:IdentifierAssertion ;
+       uk:assertedBy ?register ;
+       uk:nonConformanceReason ?reason .
+} GROUP BY ?register ?reason ORDER BY ?register DESC(?n)
