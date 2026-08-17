@@ -1,0 +1,27 @@
+{
+  "upload_type": "software",
+  "title": "UK Public Register Ontology",
+  "description": "An open OWL 2 + SKOS + SHACL model for register integrity in UK entity identification, tested against the Companies House bulk file of 5,695,465 live companies, the Charity Commission register of England and Wales, the GLEIF LEI golden copy of 3,403,856 records, and the Companies House persons-with-significant-control snapshot of 14,923,476 records. Identity is modelled as a dated claim by a named register, so each published identifier value becomes a reified assertion whose scheme conformance and resolvability are recorded data, and each defect class becomes one SHACL shape. Headline findings include 1,268 of 31,612 Registered charitable companies citing a company number absent from the live register, 1,082 joined charitable companies disagreeing with Companies House about their own name, 36 live issued LEIs referencing companies that do not resolve, and a misspelled enum value published in 621,705 persons-with-significant-control records. Every headline number is computed twice by independent implementations that agree exactly. Companion artifact to the Register Assurance programme.",
+  "creators": [
+    {
+      "name": "Rovai, Fabio",
+      "affiliation": "Kampakis and Co Ltd (The Tesseract Academy)"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "register integrity",
+    "Companies House",
+    "Charity Commission",
+    "LEI",
+    "ECCTA",
+    "SHACL",
+    "ontology"
+  ],
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/fabio-rovai/uk-register-ontology"
+    }
+  ]
+}
